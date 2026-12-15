@@ -194,7 +194,7 @@ export default function Tour() {
       {err && <p className="tl" role="alert">Le panorama n&apos;a pas pu être chargé. <button type="button" className="lk u" onClick={() => go(room)}>Réessayer</button></p>}
 
       <header className="tb">
-        <Link href="/" className="u"><b>Basalte</b></Link>
+        <Link href="/" className="u"><b>← Retour au site</b></Link>
         <span className="tt">Appartement de maître · visite 360°</span>
         <span className="ta">
           <button type="button" className="lk u" aria-pressed={plan} onClick={() => setPlan((p) => !p)}>Plan</button>

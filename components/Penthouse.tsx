@@ -153,7 +153,7 @@ export default function Penthouse() {
   return (
     <div className="ph">
       <header className="tb">
-        <Link href="/" className="u"><b>Basalte</b></Link>
+        <Link href="/" className="u"><b>← Retour au site</b></Link>
         <span className="tt">Le Penthouse Panoramique</span>
         <span className="ta">
           {r && <button type="button" className="lk u" onClick={() => go('plan')}>Vue d&apos;ensemble</button>}
