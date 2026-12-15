@@ -8,7 +8,9 @@ export const site = {
   email: 'contact@basalte-construction.example',
   phone: '03 00 00 00 00',
   phoneHref: '+33300000000',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000'),
 };
 
 export type Category = 'Logement' | 'Bureaux';
