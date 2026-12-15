@@ -170,7 +170,7 @@ export default function Penthouse() {
   const preview = hover ? byId(hover) : null;
 
   return (
-    <div className={`ph${cur === 'plan' ? ' isPlan' : ''}`}>
+    <div className={`pht${cur === 'plan' ? ' isPlan' : ''}`}>
       {layers.map((l) => (
         <div key={l.key} className={`layer ${l.out ? 'out' : 'in'}`} style={{ '--ox': `${l.ox}%`, '--oy': `${l.oy}%` } as React.CSSProperties} aria-hidden={l.out}>
           {l.v === 'plan' ? (

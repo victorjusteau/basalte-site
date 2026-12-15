@@ -10,7 +10,6 @@ import PrefillLink from '@/components/PrefillLink';
 import Footer from '@/components/Footer';
 import { facts, jobs, journal, projects, site } from '@/lib/data';
 import Link from 'next/link';
-import { thumbUrl } from '@/lib/tour';
 
 const fmtDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -43,11 +42,7 @@ export default function Home() {
 
         <ProjectGrid items={projects} />
 
-        <section className="w" aria-label="Visite virtuelle">
-          <Link href="/visite" className="vb">
-            <div className="im"><Image src={thumbUrl('entrance_hall')} alt="Hall d'entrée à arcades et parquet marqueté" fill sizes="100vw" /></div>
-            <div className="tx"><b>Visite 360° : appartement de maître</b><span>Quatre pièces, plan interactif. Entrer →</span></div>
-          </Link>
+        <section className="w" aria-label="Visite du penthouse">
           <Link href="/penthouse" className="vb">
             <div className="im"><Image src="/img/penthouse/01.jpg" alt="Grand salon du penthouse ouvert sur la baie" fill sizes="100vw" /></div>
             <div className="tx"><b>Le Penthouse Panoramique</b><span>Six espaces face à la mer, plan cliquable. Entrer →</span></div>

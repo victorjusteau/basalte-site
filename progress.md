@@ -22,3 +22,6 @@
 - Penthouse : fondu enchaîné entre vues ; l'ancienne vue zoome vers le point cliqué (porte, numéro du plan), la nouvelle apparaît ; panneaux d'infos et mini-plan qui montent en fondu ; photos décodées avant la transition ; navigation rapide sans empilement.
 - Visite 360° : la caméra se tourne vers la porte et avance (zoom), fondu enchaîné via un instantané de la vue, arrivée avec un léger recul.
 - Menu : lien Penthouse ; « ← Retour au site » dans les deux visites.
+
+## 2026-12-15 — Suppression de la visite 360°
+- Page `/visite`, composant `Tour`, données `lib/tour.ts`, bandeau d'accueil, lien de menu, entrée du sitemap, `remotePatterns` Poly Haven et dépendance three.js retirés. Seule la visite du penthouse reste.
