@@ -13,3 +13,7 @@
 - Page `/visite` : panoramas 360° (three.js), glisser pour regarder, molette ou pincement pour zoomer, flèches du clavier, points numérotés pour passer d'une pièce à l'autre, plan cliquable, plein écran, fondu (désactivé si mouvement réduit).
 - 4 pièces (Entrée, Salon, Suite, Salle de bain) issues de panoramas Poly Haven CC0, signalés comme démonstration.
 - Bandeau d'accès sur l'accueil, lien dans le menu, entrée dans le sitemap.
+
+## 2026-12-15 — Penthouse Panoramique
+- Page `/penthouse` à partir de la brochure fournie : vue d'ensemble avec plan cliquable et aperçu au survol, 6 espaces explorables (souris, glisser, flèches), points de passage numérotés entre pièces, mini-plan, précédente/suivante, touches 1-6 et Échap.
+- Photos extraites du PDF (1493 px) et agrandies à 2400 px (FSRCNN x2 + accentuation).

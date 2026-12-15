@@ -48,6 +48,10 @@ export default function Home() {
             <div className="im"><Image src={thumbUrl('entrance_hall')} alt="Hall d'entrée à arcades et parquet marqueté" fill sizes="100vw" /></div>
             <div className="tx"><b>Visite 360° : appartement de maître</b><span>Quatre pièces, plan interactif. Entrer →</span></div>
           </Link>
+          <Link href="/penthouse" className="vb">
+            <div className="im"><Image src="/img/penthouse/01.jpg" alt="Grand salon du penthouse ouvert sur la baie" fill sizes="100vw" /></div>
+            <div className="tx"><b>Le Penthouse Panoramique</b><span>Six espaces face à la mer, plan cliquable. Entrer →</span></div>
+          </Link>
         </section>
         <ProjectIndex />
         <SavoirFaire />
