@@ -12,6 +12,7 @@ Police Instrument Sans auto-hébergée (`@fontsource`). Envoi des messages via l
 - `lib/contact.ts` : schéma de validation du formulaire, partagé client/serveur.
 - `app/page.tsx` : page d'accueil. `app/projets/[slug]/page.tsx` : fiches projet (pré-générées).
 - `app/api/contact/route.ts` : réception du formulaire (validation, piège à robots, limite 5 envois / 10 min / IP, envoi Resend).
+- `app/visite/page.tsx` + `components/Tour.tsx` + `lib/tour.ts` : visite 360° (three.js), pièces, points de passage (u/v dans le panorama) et plan. Panoramas Poly Haven (CC0) servis via l'optimiseur d'images de Next (`next.config.mjs` → `remotePatterns`).
 - `components/` : composants ; ceux avec `'use client'` gèrent l'interactivité.
 - `public/img/` : photos (générées par IA, à remplacer par de vraies photos de chantier).
 

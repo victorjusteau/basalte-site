@@ -9,6 +9,8 @@ import ContactForm from '@/components/ContactForm';
 import PrefillLink from '@/components/PrefillLink';
 import Footer from '@/components/Footer';
 import { facts, jobs, journal, projects, site } from '@/lib/data';
+import Link from 'next/link';
+import { thumbUrl } from '@/lib/tour';
 
 const fmtDate = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -40,6 +42,13 @@ export default function Home() {
         </section>
 
         <ProjectGrid items={projects} />
+
+        <section className="w" aria-label="Visite virtuelle">
+          <Link href="/visite" className="vb">
+            <div className="im"><Image src={thumbUrl('entrance_hall')} alt="Hall d'entrée à arcades et parquet marqueté" fill sizes="100vw" /></div>
+            <div className="tx"><b>Visite 360° : appartement de maître</b><span>Quatre pièces, plan interactif. Entrer →</span></div>
+          </Link>
+        </section>
         <ProjectIndex />
         <SavoirFaire />
 

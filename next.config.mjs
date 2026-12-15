@@ -9,7 +9,14 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  images: { formats: ['image/avif', 'image/webp'] },
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    // Panoramas et vignettes Poly Haven (CC0) pour la visite 360°.
+    remotePatterns: [
+      { protocol: 'https', hostname: 'dl.polyhaven.org', pathname: '/file/ph-assets/HDRIs/**' },
+      { protocol: 'https', hostname: 'cdn.polyhaven.com', pathname: '/asset_img/**' },
+    ],
+  },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

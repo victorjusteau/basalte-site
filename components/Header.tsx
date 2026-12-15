@@ -18,7 +18,8 @@ export default function Header({ solid = false }: { solid?: boolean }) {
         <Link href="/"><b>Basalte</b></Link>
         <nav aria-label="Navigation principale">
           <Link className="u" href="/#projets">Projets</Link>
-          <Link className="u" href="/#index">Index</Link>
+          <Link className="u hm" href="/#index">Index</Link>
+          <Link className="u" href="/visite">Visite 360°</Link>
           <Link className="u hm" href="/#savoir">Savoir-faire</Link>
           <Link className="u" href="/#agence">Agence</Link>
           <Link className="u hm" href="/#estimer">Estimer</Link>

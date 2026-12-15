@@ -157,3 +157,45 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 @media(max-width:800px){.pp .dt,.pp .ds{grid-column:1/-1}.pp .ds{margin-top:28px}.pp .gl{grid-template-columns:minmax(0,1fr)}}
 .nf{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:20px;padding-top:96px}
 .nf h1{font-size:clamp(34px,5vw,68px)}
+
+/* visite 360° */
+.tour{position:fixed;inset:0;background:#0b0b0b;color:#fff;overflow:hidden;font-size:15px}
+.tv{position:absolute;inset:0}.tv canvas{display:block}
+.ts{position:absolute;inset:0;pointer-events:none}
+.hs{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;font:inherit;cursor:pointer;padding:0}
+.hs .hn{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;font-size:18px;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.35);transition:transform .25s}
+.hs:hover .hn,.hs:focus-visible .hn{transform:scale(1.12)}
+.hs .hl{background:rgba(0,0,0,.55);padding:4px 10px;border-radius:20px;backdrop-filter:blur(6px)}
+.tf{position:absolute;inset:0;background:#0b0b0b;opacity:0;pointer-events:none;transition:opacity .28s}.tf.on{opacity:1}
+.tl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;color:#ddd}
+.tb{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:20px;padding:18px clamp(16px,3vw,32px);background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.tb b{font-weight:600;font-size:17px}.tt{color:#ccc}.ta{margin-left:auto;display:flex;gap:20px}.ta .lk{color:#fff;min-height:40px}
+.tr{position:absolute;left:clamp(16px,3vw,32px);bottom:22px;max-width:60vw}
+.tn{margin:0;font-size:clamp(24px,3vw,36px);letter-spacing:-.02em;display:flex;align-items:center;gap:14px;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+.tn span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:#111;font-size:18px}
+.th{margin:6px 0 0;color:#ddd;font-size:14px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.tp{position:absolute;right:clamp(16px,3vw,32px);bottom:22px;width:min(340px,42vw);background:rgba(15,15,15,.78);backdrop-filter:blur(10px);border-radius:10px;padding:14px}
+.tp svg{width:100%;height:auto;display:block}
+.tp .pw{fill:none;stroke:#fff;stroke-width:6}
+.tp .pr rect{fill:rgba(255,255,255,.04);stroke:#fff;stroke-width:2;cursor:pointer;transition:fill .25s}
+.tp .pr:hover rect{fill:rgba(255,255,255,.14)}.tp .pr.on rect{fill:rgba(255,255,255,.22)}
+.tp .pl{fill:#bbb;font-size:17px;pointer-events:none}
+.tp .pd{stroke:#0f0f0f;stroke-width:6}
+.tp .pc{fill:#111;stroke:#fff;stroke-width:2;pointer-events:none}.tp .pc.on{fill:#fff}
+.tp .pn{fill:#fff;font-size:20px;font-weight:600;pointer-events:none}
+.tp .pc.on+.pn,.tp g:has(.pc.on) .pn{fill:#111}
+.tp ol{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.tp ol button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;color:#ccc;font:inherit;font-size:14px;cursor:pointer;padding:6px 4px;text-align:left;border-radius:6px;min-height:36px}
+.tp ol button span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid #888;font-size:12px;flex:none}
+.tp ol button[aria-current=true]{color:#fff;background:rgba(255,255,255,.1)}.tp ol button[aria-current=true] span{background:#fff;color:#111;border-color:#fff}
+.tc{position:absolute;left:clamp(16px,3vw,32px);top:64px;margin:0;font-size:12px;color:#aaa}
+@media(max-width:700px){.tt{display:none}.tp{left:12px;right:12px;width:auto;bottom:12px;padding:10px}.tp svg{max-height:22vh}.tr{bottom:auto;top:84px;max-width:none}.tc{top:auto;bottom:4px;left:12px;font-size:10px}.th{display:none}}
+
+/* bandeau visite sur l'accueil */
+.vb{display:block;position:relative;margin-bottom:clamp(80px,10vw,140px);color:#fff}
+.vb .im{position:relative;aspect-ratio:21/9;overflow:hidden;background:#111}
+.vb .im img{object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.6,.2,1)}.vb:hover .im img{transform:scale(1.03)}
+.vb .tx{position:absolute;left:clamp(16px,3vw,32px);bottom:clamp(16px,3vw,32px);right:16px;text-shadow:0 2px 16px rgba(0,0,0,.5)}
+.vb .tx b{display:block;font-size:clamp(26px,3.4vw,46px);font-weight:500;letter-spacing:-.02em}
+.vb .tx span{font-size:15px}
+@media(max-width:700px){.vb .im{aspect-ratio:4/3}}
