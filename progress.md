@@ -1,0 +1,10 @@
+# Avancement
+
+## 2026-12-15 — Phase 3 (Build), mode léger
+- Projet Next.js 15 + TypeScript créé à partir de la maquette HTML validée (style agence d'architecture).
+- Pages : accueil (diaporama, grille de projets filtrable, index avec aperçu au survol, savoir-faire, agence, journal, estimation, contact) et une page statique par projet avec fiche technique, galerie et élévation SVG.
+- SEO : métadonnées par page, Open Graph, URL canoniques, JSON-LD (GeneralContractor, CreativeWork), `sitemap.xml`, `robots.txt`.
+- `/api/contact` : validation zod, champ piège, limite de 5 envois / 10 min / IP, envoi via Resend ; 503 explicite si non configuré (le formulaire propose alors l'envoi par messagerie).
+- En-têtes de sécurité (nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy), `X-Powered-By` retiré.
+- Vérifié : typecheck, lint et build propres ; pages 200, projet inconnu 404 ; API 400 (validation), 200 (piège), 503 (sans clé), 502 (échec d'envoi), 429 (6e envoi) ; parcours estimation → contact testé dans un navigateur ; pas de débordement horizontal à 390 px.
+- Reste à faire : vraies photos, domaine et clé Resend en production, mentions légales.
