@@ -5,7 +5,7 @@ import { penthouse, pAspect, type PId, type PRoom } from '@/lib/penthouse';
 
 const byId = (id: PId) => penthouse.find((r) => r.id === id)!;
 
-function Plan({ current, onGo, onHover, big = false }: { current?: PId; onGo: (id: PId) => void; onHover?: (id: PId | null) => void; big?: boolean }) {
+function Plan({ current, onGo, onHover, big = false }: { current?: PId; onGo: (id: PId, o?: { x: number; y: number }) => void; onHover?: (id: PId | null) => void; big?: boolean }) {
   return (
     <svg viewBox="0 0 600 380" className={big ? 'phPlan big' : 'phPlan'} role="group" aria-label="Plan du penthouse">
       <rect x="12" y="12" width="576" height="356" className="w0" />
@@ -19,7 +19,7 @@ function Plan({ current, onGo, onHover, big = false }: { current?: PId; onGo: (i
           tabIndex={0}
           role="button"
           aria-label={`${r.n}. ${r.name}`}
-          onClick={() => onGo(r.id)}
+          onClick={(e) => onGo(r.id, { x: e.clientX, y: e.clientY })}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onGo(r.id); } }}
           onPointerEnter={() => onHover?.(r.id)}
           onPointerLeave={() => onHover?.(null)}
@@ -34,7 +34,7 @@ function Plan({ current, onGo, onHover, big = false }: { current?: PId; onGo: (i
   );
 }
 
-function Room({ r, onGo }: { r: PRoom; onGo: (id: PId) => void }) {
+function Room({ r, onGo }: { r: PRoom; onGo: (id: PId, o?: { x: number; y: number }) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const target = useRef({ x: 0, y: 0 });
@@ -110,7 +110,7 @@ function Room({ r, onGo }: { r: PRoom; onGo: (id: PId) => void }) {
         {r.links.map((l) => {
           const to = byId(l.to);
           return (
-            <button key={l.to} type="button" className="hs" style={{ left: `${l.x}%`, top: `${l.y}%` }} onClick={() => onGo(l.to)}>
+            <button key={l.to} type="button" className="hs" style={{ left: `${l.x}%`, top: `${l.y}%` }} onClick={(e) => onGo(l.to, { x: e.clientX, y: e.clientY })}>
               <span className="hn">{to.n}</span><span className="hl">{to.name}</span>
             </button>
           );
@@ -120,22 +120,41 @@ function Room({ r, onGo }: { r: PRoom; onGo: (id: PId) => void }) {
   );
 }
 
+type View = PId | 'plan';
+type Layer = { key: number; v: View; out: boolean; ox: number; oy: number };
+
 export default function Penthouse() {
-  const [view, setView] = useState<PId | 'plan'>('plan');
-  const [shown, setShown] = useState<PId | 'plan'>('plan');
-  const [fade, setFade] = useState(false);
+  const [layers, setLayers] = useState<Layer[]>([{ key: 0, v: 'plan', out: false, ox: 50, oy: 50 }]);
   const [hover, setHover] = useState<PId | null>(null);
   const [info, setInfo] = useState(true);
+  const seq = useRef(0);
+  const curRef = useRef<View>('plan');
+  const cur = layers[layers.length - 1].v;
 
-  const go = useCallback((v: PId | 'plan') => {
+  // Fondu enchaîné : l'ancienne vue zoome vers le point cliqué pendant que la nouvelle apparaît.
+  const go = useCallback(async (v: View, o?: { x: number; y: number }) => {
+    if (v === curRef.current) return;
+    curRef.current = v;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setView(v);
-    setFade(true);
-    window.setTimeout(() => { setShown(v); setFade(false); }, reduce ? 0 : 320);
+    if (v !== 'plan') {
+      const img = new Image();
+      img.src = byId(v).img;
+      await img.decode().catch(() => {});
+      if (curRef.current !== v) return;
+    }
+    const ox = o ? (o.x / window.innerWidth) * 100 : 50;
+    const oy = o ? (o.y / window.innerHeight) * 100 : 50;
+    const key = ++seq.current;
+    setLayers((ls) => [
+      ...ls.filter((l) => !l.out).map((l) => ({ ...l, out: true, ox, oy })),
+      { key, v, out: false, ox: 50, oy: 50 },
+    ]);
+    window.setTimeout(() => setLayers((ls) => ls.filter((l) => !l.out || l.key > key)), reduce ? 0 : 1050);
+    setHover(null);
   }, []);
 
-  // préchargement des photos
-  useEffect(() => { penthouse.forEach((r) => { const i = new Image(); i.src = r.img; }); }, []);
+  // préchargement et décodage des photos
+  useEffect(() => { penthouse.forEach((r) => { const i = new Image(); i.src = r.img; i.decode().catch(() => {}); }); }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -147,11 +166,44 @@ export default function Penthouse() {
     return () => window.removeEventListener('keydown', onKey);
   }, [go]);
 
-  const r = shown === 'plan' ? null : byId(shown);
+  const r = cur === 'plan' ? null : byId(cur);
   const preview = hover ? byId(hover) : null;
 
   return (
-    <div className="ph">
+    <div className={`ph${cur === 'plan' ? ' isPlan' : ''}`}>
+      {layers.map((l) => (
+        <div key={l.key} className={`layer ${l.out ? 'out' : 'in'}`} style={{ '--ox': `${l.ox}%`, '--oy': `${l.oy}%` } as React.CSSProperties} aria-hidden={l.out}>
+          {l.v === 'plan' ? (
+            <section className="phOver">
+              <div className="phIntro">
+                <p className="k">Portfolio résidentiel</p>
+                <h1>Le Penthouse Panoramique</h1>
+                <p>Six espaces face à la Méditerranée : travertin adouci, noyer cannelé, marbre Calacatta et baies vitrées toute hauteur. Choisissez une pièce sur le plan.</p>
+                <ol>
+                  {penthouse.map((x) => (
+                    <li key={x.id}>
+                      <button type="button" onClick={(e) => go(x.id, { x: e.clientX, y: e.clientY })} onPointerEnter={() => setHover(x.id)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(x.id)} onBlur={() => setHover(null)}>
+                        <span>{x.n}</span>{x.name}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <div className="phMap">
+                <Plan big onGo={go} onHover={setHover} current={hover ?? undefined} />
+                <div className={`phPrev${preview && !l.out ? ' on' : ''}`} aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- aperçu au survol du plan */}
+                  {preview && <img src={preview.img} alt="" />}
+                  {preview && <span>{preview.n}. {preview.name}</span>}
+                </div>
+              </div>
+            </section>
+          ) : (
+            <Room r={byId(l.v)} onGo={go} />
+          )}
+        </div>
+      ))}
+
       <header className="tb">
         <Link href="/" className="u"><b>← Retour au site</b></Link>
         <span className="tt">Le Penthouse Panoramique</span>
@@ -161,37 +213,8 @@ export default function Penthouse() {
         </span>
       </header>
 
-      {!r && (
-        <section className="phOver">
-          <div className="phIntro">
-            <p className="k">Portfolio résidentiel</p>
-            <h1>Le Penthouse Panoramique</h1>
-            <p>Six espaces face à la Méditerranée : travertin adouci, noyer cannelé, marbre Calacatta et baies vitrées toute hauteur. Choisissez une pièce sur le plan.</p>
-            <ol>
-              {penthouse.map((x) => (
-                <li key={x.id}>
-                  <button type="button" onClick={() => go(x.id)} onPointerEnter={() => setHover(x.id)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(x.id)} onBlur={() => setHover(null)}>
-                    <span>{x.n}</span>{x.name}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="phMap">
-            <Plan big onGo={go} onHover={setHover} current={hover ?? undefined} />
-            <div className={`phPrev${preview ? ' on' : ''}`} aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element -- aperçu au survol du plan */}
-              {preview && <img src={preview.img} alt="" />}
-              {preview && <span>{preview.n}. {preview.name}</span>}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {r && <Room key={r.id} r={r} onGo={go} />}
-
       {r && info && (
-        <aside className="phInfo">
+        <aside className="phInfo rise" key={'i' + r.id}>
           <p className="tn"><span>{r.n}</span>{r.name}</p>
           <p>{r.text}</p>
           <dl><div><dt>Matériaux</dt><dd>{r.materials}</dd></div><div><dt>Équipements</dt><dd>{r.features}</dd></div></dl>
@@ -200,7 +223,7 @@ export default function Penthouse() {
       )}
 
       {r && (
-        <nav className="tp phMini" aria-label="Plan du penthouse">
+        <nav className="tp phMini rise" aria-label="Plan du penthouse">
           <Plan current={r.id} onGo={go} />
           <div className="phNav">
             <button type="button" className="lk" onClick={() => go(penthouse[(r.n + penthouse.length - 2) % penthouse.length].id)}>← Précédente</button>
@@ -210,8 +233,7 @@ export default function Penthouse() {
         </nav>
       )}
 
-      <div className={`tf${fade ? ' on' : ''}`} aria-hidden="true" />
-      <p className="sr" aria-live="polite">{view === 'plan' ? 'Vue d’ensemble' : byId(view).name}</p>
+      <p className="sr" aria-live="polite">{cur === 'plan' ? 'Vue d’ensemble' : byId(cur).name}</p>
     </div>
   );
 }

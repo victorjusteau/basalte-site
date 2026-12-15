@@ -17,3 +17,8 @@
 ## 2026-12-15 — Penthouse Panoramique
 - Page `/penthouse` à partir de la brochure fournie : vue d'ensemble avec plan cliquable et aperçu au survol, 6 espaces explorables (souris, glisser, flèches), points de passage numérotés entre pièces, mini-plan, précédente/suivante, touches 1-6 et Échap.
 - Photos extraites du PDF (1493 px) et agrandies à 2400 px (FSRCNN x2 + accentuation).
+
+## 2026-12-15 — Transitions
+- Penthouse : fondu enchaîné entre vues ; l'ancienne vue zoome vers le point cliqué (porte, numéro du plan), la nouvelle apparaît ; panneaux d'infos et mini-plan qui montent en fondu ; photos décodées avant la transition ; navigation rapide sans empilement.
+- Visite 360° : la caméra se tourne vers la porte et avance (zoom), fondu enchaîné via un instantané de la vue, arrivée avec un léger recul.
+- Menu : lien Penthouse ; « ← Retour au site » dans les deux visites.
