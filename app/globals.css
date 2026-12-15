@@ -199,3 +199,5 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 .vb .tx b{display:block;font-size:clamp(26px,3.4vw,46px);font-weight:500;letter-spacing:-.02em}
 .vb .tx span{font-size:15px}
 @media(max-width:700px){.vb .im{aspect-ratio:4/3}}
+
+.flat{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden}.flat .fw{position:relative;height:100%;width:max-content}.flat img{height:100%;width:auto;display:block}.flat .hs{position:absolute}

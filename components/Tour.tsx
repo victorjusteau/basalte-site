@@ -20,11 +20,20 @@ export default function Tour() {
   const [fade, setFade] = useState(true);
   const [plan, setPlan] = useState(true);
   const [err, setErr] = useState(false);
+  const [noGL, setNoGL] = useState(false);
 
   useEffect(() => {
     const el = mount.current!;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch {
+      // Pas de WebGL (vieux navigateur, accélération désactivée) : affichage à plat.
+      setNoGL(true); setLoading(false); setFade(false);
+      api.current = { go: (id: RoomId) => setRoom(id) };
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.appendChild(renderer.domElement);
@@ -159,7 +168,20 @@ export default function Tour() {
   return (
     <div className="tour">
       <div ref={mount} className="tv" aria-label={`Panorama 360° : ${r.name}. Faites glisser pour regarder autour de vous.`} role="img" />
-      <div ref={spots} className="ts">
+      {noGL && (
+        <div className="flat">
+          <div className="fw">
+            {/* eslint-disable-next-line @next/next/no-img-element -- panorama affiché à plat, sans WebGL */}
+            <img src={panoUrl(r.asset, 3840)} alt={`Panorama de la pièce : ${r.name}`} />
+            {r.hotspots.map((h) => (
+              <button key={h.to + h.u} type="button" className="hs" style={{ left: `${h.u * 100}%`, top: `${h.v * 100}%`, transform: 'translate(-50%,-50%)' }} onClick={() => go(h.to)}>
+                <span className="hn">{rooms.find((x) => x.id === h.to)!.n}</span><span className="hl">{h.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <div ref={spots} className="ts" hidden={noGL}>
         {r.hotspots.map((h) => (
           <button key={h.to + h.u} type="button" className="hs" onClick={() => go(h.to)}>
             <span className="hn">{rooms.find((x) => x.id === h.to)!.n}</span>
@@ -182,7 +204,7 @@ export default function Tour() {
 
       <div className="tr">
         <p className="tn"><span>{r.n}</span>{r.name}</p>
-        <p className="th">Glissez pour regarder autour de vous · cliquez sur un numéro pour changer de pièce</p>
+        <p className="th">{noGL ? 'Affichage simplifié (3D indisponible sur ce navigateur) · faites défiler l’image' : 'Glissez pour regarder autour de vous · cliquez sur un numéro pour changer de pièce'}</p>
       </div>
 
       {plan && (
