@@ -1,7 +1,15 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { penthouse, pAspect, type PId, type PRoom } from '@/lib/penthouse';
+import { penthouse, pAspect, pSizes, pSrcSet, type PId, type PRoom } from '@/lib/penthouse';
+
+const preload = (src: string, sizes = pSizes) => {
+  const i = new Image();
+  i.sizes = sizes;
+  i.srcset = pSrcSet(src);
+  i.src = src;
+  return i.decode().catch(() => {});
+};
 
 const byId = (id: PId) => penthouse.find((r) => r.id === id)!;
 
@@ -39,6 +47,7 @@ function Room({ r, onGo }: { r: PRoom; onGo: (id: PId, o?: { x: number; y: numbe
   const stage = useRef<HTMLDivElement>(null);
   const target = useRef({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number; tx: number; ty: number } | null>(null);
+  const spots = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,11 +86,69 @@ function Room({ r, onGo }: { r: PRoom; onGo: (id: PId, o?: { x: number; y: numbe
       pos.x += (target.current.x - pos.x) * k;
       pos.y += (target.current.y - pos.y) * k;
       if (stage.current) stage.current.style.transform = `translate(-50%,-50%) translate(${pos.x * m.mx}px, ${pos.y * m.my}px)`;
+      // points de passage : sur la porte s'ils sont à l'écran, sinon collés au bord avec une flèche
+      const el = box.current, st = stage.current;
+      if (el && st) {
+        const W = el.clientWidth, H = el.clientHeight, sw = st.offsetWidth, sh = st.offsetHeight;
+        const left = W / 2 - sw / 2 + pos.x * m.mx, top = H / 2 - sh / 2 + pos.y * m.my;
+        const pts = r.links.map((l, i) => {
+          let x = left + (l.x / 100) * sw;
+          const y = Math.min(H - 150, Math.max(90, top + (l.y / 100) * sh));
+          const b = spots.current[i];
+          const bw = b ? b.offsetWidth : 60;
+          const edge = x < 30 ? 'l' : x > W - 30 ? 'r' : '';
+          if (!edge) x = Math.min(W - bw / 2 - 10, Math.max(bw / 2 + 10, x));
+          return { i, x, y, edge };
+        });
+        // aucun indicateur ne recouvre un autre : on décale vers le bas celui qui gêne
+        const boxOf = (q: (typeof pts)[number]) => {
+          const el2 = spots.current[q.i];
+          const w2 = el2 ? el2.offsetWidth : 60, h2 = el2 ? el2.offsetHeight : 46;
+          const cx = q.edge === 'l' ? 12 + w2 / 2 : q.edge === 'r' ? W - 12 - w2 / 2 : q.x;
+          return { cx, w2, h2 };
+        };
+        const separate = () => {
+        // du bas vers le haut : en cas de chevauchement, le point du dessus remonte (les panneaux sont en bas)
+        const sorted = [...pts].sort((a, b) => b.y - a.y);
+        for (let k = 1; k < sorted.length; k++) {
+          for (let j = 0; j < k; j++) {
+            const A = boxOf(sorted[j]), B = boxOf(sorted[k]);
+            const xOver = Math.abs(A.cx - B.cx) < (A.w2 + B.w2) / 2 + 8;
+            const gap = (A.h2 + B.h2) / 2 + 8;
+            if (xOver && sorted[j].y - sorted[k].y < gap) sorted[k].y = Math.max(90, sorted[j].y - gap);
+          }
+        }
+        };
+        // les points évitent le panneau d'infos, le mini-plan et l'en-tête (sinon ils seraient cachés dessous)
+        const host = el.getBoundingClientRect();
+        const obst = [...document.querySelectorAll('.phInfo, .phMini, .pht .tb')].map((o) => {
+          const q = o.getBoundingClientRect();
+          return { l: q.left - host.left, r: q.right - host.left, t: q.top - host.top, b: q.bottom - host.top };
+        });
+        const avoid = () => pts.forEach((q) => {
+          const { cx, w2, h2 } = boxOf(q);
+          for (const o of obst) {
+            const xIn = cx + w2 / 2 > o.l && cx - w2 / 2 < o.r;
+            if (xIn && q.y + h2 / 2 > o.t && q.y - h2 / 2 < o.b) {
+              const up = o.t - h2 / 2 - 8, down = o.b + h2 / 2 + 8;
+              q.y = up > 70 + h2 / 2 ? up : down < H - h2 / 2 ? down : q.y;
+            }
+          }
+        });
+        for (let it = 0; it < 4; it++) { separate(); avoid(); }
+        pts.forEach(({ i, x, y, edge }) => {
+          const b = spots.current[i];
+          if (!b) return;
+          const px = edge === 'l' ? 12 : edge === 'r' ? W - 12 : x;
+          b.style.transform = `translate(${px}px, ${y}px) translate(${edge === 'l' ? '0' : edge === 'r' ? '-100%' : '-50%'},-50%)`;
+          b.dataset.edge = edge;
+        });
+      }
       raf = requestAnimationFrame(tick);
     };
     tick();
     return () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('pointermove', onMove); window.removeEventListener('keydown', onKey); };
-  }, []);
+  }, [r]);
 
   return (
     <div
@@ -106,16 +173,16 @@ function Room({ r, onGo }: { r: PRoom; onGo: (id: PId, o?: { x: number; y: numbe
     >
       <div ref={stage} className="stage">
         {/* eslint-disable-next-line @next/next/no-img-element -- grande photo déplacée en continu, pas de srcset utile ici */}
-        <img src={r.img} alt={`${r.name} : ${r.caption}`} draggable={false} />
-        {r.links.map((l) => {
-          const to = byId(l.to);
-          return (
-            <button key={l.to} type="button" className="hs" style={{ left: `${l.x}%`, top: `${l.y}%` }} onClick={(e) => onGo(l.to, { x: e.clientX, y: e.clientY })}>
-              <span className="hn">{to.n}</span><span className="hl">{to.name}</span>
-            </button>
-          );
-        })}
+        <img src={r.img} srcSet={pSrcSet(r.img)} sizes={pSizes} alt={`${r.name} : ${r.caption}`} draggable={false} decoding="async" />
       </div>
+      {r.links.map((l, i) => {
+        const to = byId(l.to);
+        return (
+          <button key={l.to} ref={(b) => { spots.current[i] = b; }} type="button" className="hs" aria-label={`Aller vers : ${to.name}`} onClick={(e) => onGo(l.to, { x: e.clientX, y: e.clientY })}>
+            <span className="hn">{to.n}</span><span className="hl">{to.short}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -137,9 +204,7 @@ export default function Penthouse() {
     curRef.current = v;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (v !== 'plan') {
-      const img = new Image();
-      img.src = byId(v).img;
-      await img.decode().catch(() => {});
+      await preload(byId(v).img);
       if (curRef.current !== v) return;
     }
     const ox = o ? (o.x / window.innerWidth) * 100 : 50;
@@ -154,7 +219,7 @@ export default function Penthouse() {
   }, []);
 
   // préchargement et décodage des photos
-  useEffect(() => { penthouse.forEach((r) => { const i = new Image(); i.src = r.img; i.decode().catch(() => {}); }); }, []);
+  useEffect(() => { penthouse.forEach((r) => { preload(r.img); }); }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -193,7 +258,7 @@ export default function Penthouse() {
                 <Plan big onGo={go} onHover={setHover} current={hover ?? undefined} />
                 <div className={`phPrev${preview && !l.out ? ' on' : ''}`} aria-hidden="true">
                   {/* eslint-disable-next-line @next/next/no-img-element -- aperçu au survol du plan */}
-                  {preview && <img src={preview.img} alt="" />}
+                  {preview && <img src={preview.img} srcSet={pSrcSet(preview.img)} sizes="280px" alt="" />}
                   {preview && <span>{preview.n}. {preview.name}</span>}
                 </div>
               </div>

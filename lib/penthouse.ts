@@ -74,4 +74,12 @@ export const penthouse: PRoom[] = [
   },
 ];
 
-export const pAspect = 2400 / 1028;
+export const pAspect = 2986 / 1280;
+
+// Plusieurs tailles en WebP (960 à 2986 px) : chaque appareil charge la résolution adaptée à son écran.
+export const pSrcSet = (img: string) => {
+  const base = img.replace(/\.jpg$/, '');
+  return [960, 1600, 2400, 2986].map((w) => `${base}-${w}.webp ${w}w`).join(', ');
+};
+// La photo d'une pièce fait 112 % de la largeur de l'écran, ou 112 % de sa hauteur × 2,33 sur écran haut.
+export const pSizes = '(min-aspect-ratio: 7/3) 112vw, 262vh';

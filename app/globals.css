@@ -1,4 +1,6 @@
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f0f);--ink:light-dark(#111111,#ededed);--mute:light-dark(#6f6f6f,#9a9a9a);--line:light-dark(#e3e3e3,#262626);--soft:light-dark(#f4f4f2,#171717);--err:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light;--bg:#ffffff;--ink:#111111;--mute:#6f6f6f;--line:#e3e3e3;--soft:#f4f4f2;--err:#b3261e}
+/* thème sombre automatique seulement là où light-dark() existe (navigateurs récents) ; sinon thème clair */
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f0f);--ink:light-dark(#111111,#ededed);--mute:light-dark(#6f6f6f,#9a9a9a);--line:light-dark(#e3e3e3,#262626);--soft:light-dark(#f4f4f2,#171717);--err:light-dark(#b3261e,#ff8a80)}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:70px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -26,7 +28,7 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 @media(max-width:620px){.hd nav .hm{display:none}}
 
 /* accueil */
-.hero{position:relative;height:100svh;min-height:560px;background:#111;overflow:hidden}
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;background:#111;overflow:hidden}
 .hero .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
 .hero .sl.on{opacity:1}
 .hero .sl img{object-fit:cover;transform:scale(1.04);transition:transform 7s linear}
@@ -214,7 +216,11 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 .phRoom{position:absolute;inset:0;overflow:hidden;background:#111;cursor:grab;touch-action:none}
 .phRoom .stage{position:absolute;left:50%;top:50%;will-change:transform}
 .phRoom img{width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
-.phRoom .hs{position:absolute;transform:translate(-50%,-50%)}
+.phRoom .hs{position:absolute;left:0;top:0;z-index:3}
+.phRoom .hs[data-edge=l]{flex-direction:row}.phRoom .hs[data-edge=r]{flex-direction:row-reverse}
+.phRoom .hs[data-edge=l] .hn::before{content:"←";margin-right:2px}.phRoom .hs[data-edge=r] .hn::before{content:"→";margin-right:2px}
+.phRoom .hs[data-edge=l] .hn,.phRoom .hs[data-edge=r] .hn{width:auto;padding:0 12px;border-radius:24px;gap:4px;display:flex;align-items:center}
+.phRoom .hs[data-edge=l] .hl,.phRoom .hs[data-edge=r] .hl{display:none}
 .phInfo{position:absolute;left:clamp(16px,3vw,32px);bottom:22px;width:min(440px,46vw);background:rgba(20,18,16,.72);backdrop-filter:blur(12px);color:#f1ece4;padding:18px 20px;border-radius:10px;font-size:15px}
 .phInfo .tn{font-size:clamp(20px,2.2vw,28px);text-shadow:none}
 .phInfo p{margin:10px 0 0;color:#d9d2c6}
@@ -238,3 +244,6 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 .rise{animation:rise .8s .3s cubic-bezier(.22,.61,.36,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .phIntro li button,.phPlan .rm rect{transition:padding .35s cubic-bezier(.22,.61,.36,1),fill .35s}
+
+/* écrans bas (téléphone en paysage) : panneau réduit au nom de la pièce, mini-plan réduit aux boutons */
+@media(max-height:520px){.phInfo{top:auto;bottom:12px;padding:8px 14px;width:auto;max-width:46vw}.phInfo p:not(.tn),.phInfo dl{display:none}.phInfo .tn{font-size:18px}.phInfo .tn span{width:30px;height:30px;font-size:14px}.phMini{bottom:12px;padding:6px 12px;width:auto}.phMini svg{display:none}.phNav{margin:0;gap:16px}}

@@ -25,3 +25,9 @@
 
 ## 2026-12-15 — Suppression de la visite 360°
 - Page `/visite`, composant `Tour`, données `lib/tour.ts`, bandeau d'accueil, lien de menu, entrée du sitemap, `remotePatterns` Poly Haven et dépendance three.js retirés. Seule la visite du penthouse reste.
+
+## 2026-12-15 — Résolution des images et compatibilité appareils
+- Penthouse : photos nettoyées des artefacts JPEG (débruitage), agrandies ×2 (LapSRN) à 2986 px, déclinées en WebP 960/1600/2400/2986 px avec `srcset`/`sizes` ; chaque appareil charge la taille adaptée.
+- Points de passage : collés au bord avec une flèche quand la porte est hors écran (portrait), anti-chevauchement, évitement des panneaux ; panneau réduit sur écrans bas (téléphone en paysage).
+- Compatibilité : thème clair de secours si `light-dark()` n'existe pas, repli `100vh` avant `100svh`, préfixes `-webkit-` (autoprefixer).
+- Testé (Chromium, émulation tactile) sur 13 formats de 280 px à 2560 px : aucun débordement, aucune erreur, tous les points de passage visibles et touchables.
